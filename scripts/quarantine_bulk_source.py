@@ -183,9 +183,7 @@ def stage(path: Path, token: str) -> dict:
     receipt_name = PREFIX + "/receipt.json"
     require(archive_name not in files and receipt_name not in files, "Source quarantine already exists")
     existing = {
-        normalized_title(name)
-        for entry in entries
-        for name in [entry["title"], *entry.get("aliases", [])]
+        normalized_title(name) for entry in entries for name in [entry["title"], *entry.get("aliases", [])]
     }
     for row in inventory:
         row["possibleExistingTitle"] = any(
