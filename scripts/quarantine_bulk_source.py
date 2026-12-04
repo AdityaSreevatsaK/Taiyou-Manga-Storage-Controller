@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from scripts.fetch_relife_actions_artifacts import _signed_download_url, _valid_blob_url
+from scripts.fetch_relife_actions_artifacts import _NoRedirect, _signed_download_url, _valid_blob_url
 from scripts.github_manga_ingest import sha256_file
 from taiyou_manga.domain import ControllerError
 from taiyou_manga.hf_manage import normalized_title, snapshot
@@ -41,10 +41,13 @@ def download(path: Path, token: str) -> None:
     require(bool(token), "Missing source Actions read token")
     url = _signed_download_url(token, ARTIFACT)
     require(_valid_blob_url(url), "Invalid source download host")
-    request = urllib.request.Request(url, headers={"User-Agent": "Taiyou-private-source-preservation"})
+    request = urllib.request.Request(  # noqa: S310 - validated HTTPS GitHub-owned blob origin
+        url, headers={"User-Agent": "Taiyou-private-source-preservation"}
+    )
     digest = hashlib.sha256()
     size = 0
-    with urllib.request.urlopen(request, timeout=120) as stream, path.open("xb") as output:  # noqa: S310
+    source_context = urllib.request.build_opener(_NoRedirect).open(request, timeout=120)
+    with source_context as stream, path.open("xb") as output:
         while block := stream.read(1024 * 1024):
             size += len(block)
             require(size <= SIZE, "Source exceeds pinned size")
