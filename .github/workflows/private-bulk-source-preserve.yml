@@ -1,0 +1,54 @@
+name: Preserve pinned bulk manga source privately
+on:
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: manga-canonical-hf-commits
+  cancel-in-progress: false
+jobs:
+  preserve:
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      github.actor == 'AdityaSreevatsaK' &&
+      (
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request == null &&
+          github.event.issue.number == 36 &&
+          github.event.issue.title == 'Private manga import queue' &&
+          github.event.comment.user.login == 'AdityaSreevatsaK' &&
+          github.event.comment.body == '/manga-preserve 47285895161'
+        )
+      )
+    runs-on: ubuntu-latest
+    environment: hf-manga-upload
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Controller
+        run: |
+          python -m pip install --upgrade 'setuptools>=84.1.0'
+          python -m pip install -e '.[huggingface]'
+      - name: Download pinned existing source (no HF credential)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m scripts.quarantine_bulk_source download
+      - name: Verify source inventory and preserve private quarantine
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: python -m scripts.quarantine_bulk_source stage
+      - name: Remove temporary source
+        if: always()
+        run: rm -f -- "${RUNNER_TEMP}/bulk-source-pinned.zip"
+# No canonical writes, publication, public artifacts or new credentials.
