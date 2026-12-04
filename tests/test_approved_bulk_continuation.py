@@ -13,9 +13,7 @@ class ApprovedBatchTests(unittest.TestCase):
             "issue": {"number": 36, "title": "Private manga import queue"},
             "comment": {"user": {"login": "AdityaSreevatsaK"}, "body": "/manga-approved-batch " + head},
         }
-        self.assertEqual(
-            parse_command(event, "issue_comment", "AdityaSreevatsaK", "refs/heads/master"), head
-        )
+        self.assertEqual(parse_command(event, "issue_comment", "AdityaSreevatsaK", "refs/heads/master"), head)
         for actor, ref in (("other", "refs/heads/master"), ("AdityaSreevatsaK", "refs/heads/dev")):
             with self.assertRaises(ControllerError):
                 parse_command(event, "issue_comment", actor, ref)

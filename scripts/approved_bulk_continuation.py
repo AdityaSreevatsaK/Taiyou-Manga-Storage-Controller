@@ -121,9 +121,7 @@ def check_plan(original: dict, extra: dict, plan: dict, actual_extra: dict) -> N
     require(plan["status"] == "ready" and plan["new"] == 1, "Expected one new conflict-free title")
 
 
-def projected_entry(
-    bundle: Path, candidate: Path, existing: list[dict], paths: set[str]
-) -> dict[str, Any]:
+def projected_entry(bundle: Path, candidate: Path, existing: list[dict], paths: set[str]) -> dict[str, Any]:
     entry = load_json(bundle / "catalogue.json")[0]
     rows, _ = load_candidates(candidate)
     merged, covers, _, conflicts = reconcile([*existing, entry], rows, candidate.parent, paths)
@@ -164,7 +162,10 @@ def run(token: str, approved_head: str) -> None:
     require(len({record[-1]["id"] for record in plans}) == 5, "Duplicate approved identities")
     expected = [*old, plans[0][-1]]
     check_head(approved_head, expected, base_paths, head, current, paths)
-    print(json.dumps({"status": "approved-batch-preflight-passed", "remaining": 4, "revision": head}), flush=True)
+    print(
+        json.dumps({"status": "approved-batch-preflight-passed", "remaining": 4, "revision": head}),
+        flush=True,
+    )
 
     for ticket, package, manifest, original, extra, entry in plans[1:]:
         _, revision, paths, catalogue, current = snapshot(token)
