@@ -17,6 +17,9 @@ class BulkCandidateTests(unittest.TestCase):
         self.assertEqual(label("Fixture 01 - Chapter 1.cbz", ("Fixture",), 20), "1")
         self.assertEqual(label("Fixture 1.50 - Extra.cbz", ("Fixture",), 20), "1.5")
         self.assertEqual(label("Chapter 20.5.cbz", ("Fixture",), 20), "20.5")
+        self.assertEqual(label("Fix★ture 3 - Chapter 3: Chapter 2 recap.cbz", ("Fixture",), 20), "3")
+        self.assertEqual(label("Fixture Chapter 4 - A reference to Chapter 2.cbz", ("Fixture",), 20), "4")
+        self.assertEqual(label("Fixture [5] - Extra.cbz", ("Fixture",), 20), "5")
         for bad in ("Fixture 1 - Chapter 2.cbz", "Chapter 21.cbz", "Unknown.cbz"):
             with self.subTest(bad=bad), self.assertRaises(ControllerError):
                 label(bad, ("Fixture",), 20)

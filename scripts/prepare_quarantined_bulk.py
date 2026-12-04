@@ -55,19 +55,36 @@ def require(condition, reason):
 
 
 def label(filename: str, names: tuple[str, ...], maximum: int) -> str:
-    """Recognise explicit chapter numbers or an exact title-prefixed numeric label."""
+    """Use the structured leading chapter identifier, never numbers in a descriptive title."""
     stem = Path(filename).stem
-    numbers = {Decimal(n) for n in CHAPTER.findall(stem)}
-    for name in names:
-        match = re.match(r"^" + re.escape(name) + r"[\s_-]+(\d{1,4}(?:\.\d+)?)(?=$|[\s_-])", stem, re.I)
-        if match:
-            numbers.add(Decimal(match.group(1)))
-    if not numbers:
-        match = re.fullmatch(r"(\d{1,4}(?:\.\d+)?)", stem)
-        if match:
-            numbers.add(Decimal(match.group(1)))
-    require(len(numbers) == 1, "Ambiguous chapter number")
-    number = numbers.pop()
+    aliases = {normalized_title(name) for name in names}
+    prefix_numbers = set()
+    for match in re.finditer(r"(?<!\d)\d{1,4}(?:\.\d+)?(?=$|[\s_:\-\]])", stem):
+        prefix = stem[: match.start()]
+        prefix = re.sub(r"(?i)\bch(?:apter)?[ ._:\-\[]*$", "", prefix)
+        if normalized_title(prefix) in aliases:
+            prefix_numbers.add((Decimal(match.group()), match.end()))
+    if len(prefix_numbers) == 1:
+        number, stop = prefix_numbers.pop()
+        suffix = stem[stop:].lstrip(" \t_-:–—]")
+        # An explicit chapter label immediately following the source identifier
+        # must agree; later chapter references in descriptive prose are not IDs.
+        explicit = CHAPTER.match(suffix)
+        if explicit:
+            require(Decimal(explicit.group(1)) == number, "Conflicting leading chapter labels")
+    else:
+        require(not prefix_numbers, "Conflicting title-prefixed chapter labels")
+        leading = CHAPTER.match(stem)
+        if leading:
+            number = Decimal(leading.group(1))
+        else:
+            numbers = {Decimal(n) for n in CHAPTER.findall(stem)}
+            if not numbers:
+                match = re.fullmatch(r"(\d{1,4}(?:\.\d+)?)", stem)
+                if match:
+                    numbers.add(Decimal(match.group(1)))
+            require(len(numbers) == 1, "Ambiguous chapter number")
+            number = numbers.pop()
     require(0 <= number < maximum + 1, "Chapter number outside authorised source range")
     return format(number.normalize(), "f")
 
@@ -114,7 +131,12 @@ def prepare_one(
             found = set()
             for record in report["archives"]:
                 name = record["filename"]
-                number = label(name, names, max_main)
+                try:
+                    number = label(name, names, max_main)
+                except CandidateError as exc:
+                    # Only bounded numeric diagnostics, never private filenames or page contents.
+                    shape = re.sub(r"[^0-9.]+", "x", Path(name).stem)[:100]
+                    raise CandidateError(f"{exc}; range={first}-{last}; numeric-shape={shape}") from None
                 value = Decimal(number)
                 if value == value.to_integral_value() and first <= value <= last:
                     found.add(int(value))
