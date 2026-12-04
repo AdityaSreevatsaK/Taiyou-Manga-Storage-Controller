@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import zipfile
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -23,10 +24,9 @@ from scripts.quarantine_bulk_source import (
     SHA,
     SIZE,
     inspect,
-    require,
     sha256_file,
 )
-from scripts.stage_manga_for_github import ROOT, stage
+from scripts.stage_manga_for_github import MAX_FILES, ROOT, stage
 from taiyou_manga.builder import build, load_json, verify_bundle, write_json
 from taiyou_manga.domain import ControllerError
 from taiyou_manga.hf_manage import normalized_title, snapshot
@@ -43,6 +43,15 @@ SOURCE_IDS = {
     "nisekoi": "553",
 }
 CHAPTER = re.compile(r"(?i)\bch(?:apter)?[ ._-]*(\d{1,4}(?:\.\d+)?)\b")
+
+
+class CandidateError(ControllerError):
+    """Safe, fixed candidate validation failure reason."""
+
+
+def require(condition, reason):
+    if not condition:
+        raise CandidateError(reason)
 
 
 def label(filename: str, names: tuple[str, ...], maximum: int) -> str:
@@ -109,9 +118,7 @@ def prepare_one(
                 value = Decimal(number)
                 if value == value.to_integral_value() and first <= value <= last:
                     found.add(int(value))
-                member = next(
-                    n for n in files if n.startswith(prefix) and n.rsplit("/", 1)[-1] == name
-                )
+                member = next(n for n in files if n.startswith(prefix) and n.rsplit("/", 1)[-1] == name)
                 info = files[member]
                 require(info.file_size <= DEFAULT_LIMITS.max_archive_bytes, "Chapter archive too large")
                 with tempfile.TemporaryDirectory(dir=root) as temp:
@@ -161,8 +168,8 @@ def prepare_one(
                 "The Retriever records owner-confirmed local rights. "
                 "Licence documentation has not been independently verified; no redistribution authorised."
             ),
-            "attribution": "Original creators and rights holders; source record in preserved Retriever archive.",
-            "recordedAt": "2026-12-04T00:00:00Z",
+            "attribution": "Original creators and rights holders; preserved Retriever source record.",
+            "recordedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
     )
     bundle = root / "bundle"
@@ -189,10 +196,9 @@ def prepare_one(
         and inventory["pages"] == verified["pages"],
         "Candidate totals differ from independently decoded media",
     )
-    page_order_warnings = sum(
-        "page numbers" in warning for warning in verified.get("warnings", [])
-    )
+    page_order_warnings = sum("page numbers" in warning for warning in verified.get("warnings", []))
     require(page_order_warnings == 0, "Source page numbering requires reconciliation")
+    require(verified["pages"] + verified["chapters"] + 4 <= MAX_FILES, "Staging file limit exceeded")
     meta = root / "metadata" / "candidates.json"
     meta.parent.mkdir()
     write_json(
@@ -208,7 +214,9 @@ def prepare_one(
                         "provider": "mangakatana",
                         "sourceId": SOURCE_IDS[slug],
                         "sourceUrl": f"https://mangakatana.com/manga/{slug}.{SOURCE_IDS[slug]}",
-                        "retrievedAt": "2026-12-04T08:50:04Z",
+                        "retrievedAt": datetime.fromisoformat(report["retrievedAt"])
+                        .astimezone(UTC)
+                        .strftime("%Y-%m-%dT%H:%M:%SZ"),
                     },
                     "metadata": {"aliases": list(names[1:])},
                 }
@@ -235,7 +243,9 @@ def run(token: str) -> int:
     info = api.dataset_info(DATASET, revision=SOURCE_REVISION, token=token)
     require(info.private is True and info.sha == SOURCE_REVISION, "Preserved private revision missing")
     source = Path(
-        hf_hub_download(DATASET, PREFIX + "/source.zip", repo_type="dataset", revision=SOURCE_REVISION, token=token)
+        hf_hub_download(
+            DATASET, PREFIX + "/source.zip", repo_type="dataset", revision=SOURCE_REVISION, token=token
+        )
     )
     receipt_path = Path(
         hf_hub_download(
@@ -251,9 +261,7 @@ def run(token: str) -> int:
         "Preserved source and receipt mismatch",
     )
     inventory = {row["slug"]: row for row in inspect(source)}
-    existing = {
-        normalized_title(n) for entry in old for n in [entry["title"], *entry.get("aliases", [])]
-    }
+    existing = {normalized_title(n) for entry in old for n in [entry["title"], *entry.get("aliases", [])]}
     staged = []
     failed = 0
     for index, (slug, (maximum, names)) in enumerate(EXPECTED.items(), start=1):
@@ -282,17 +290,19 @@ def run(token: str) -> int:
             )
         except Exception as exc:
             failed += 1
-            print(
-                json.dumps({"index": index, "status": "candidate-refused", "errorType": type(exc).__name__}),
-                flush=True,
-            )
+            failure = {"index": index, "status": "candidate-refused", "errorType": type(exc).__name__}
+            if isinstance(exc, CandidateError):
+                failure["reason"] = str(exc)
+            print(json.dumps(failure), flush=True)
     # All staging writes precede previews so every preview uses the same live revision.
     _, revision, _, unchanged, _ = snapshot(token)
     require(unchanged == original_catalogue, "Canonical catalogue changed during staging")
     for index, ticket in staged:
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                result = execute(token, {"ticket": ticket, "phase": "preview", "revision": "", "fingerprint": ""})
+                result = execute(
+                    token, {"ticket": ticket, "phase": "preview", "revision": "", "fingerprint": ""}
+                )
             require(result["expectedRevision"] == revision, "Stale preview")
             print(json.dumps({"index": index, **result}), flush=True)
         except Exception as exc:
