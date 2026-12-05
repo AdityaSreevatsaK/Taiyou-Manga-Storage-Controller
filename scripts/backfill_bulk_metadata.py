@@ -70,7 +70,8 @@ def cover_url(record, source_id):
         and cover["status"] == "reference-only"
         and isinstance(url, str)
         and re.fullmatch(
-            rf"https://uploads\.mangadex\.org/covers/{re.escape(source_id)}/[A-Za-z0-9_-]{{1,130}}\.(jpg|jpeg|png|webp)",
+            rf"https://uploads\.mangadex\.org/covers/{re.escape(source_id)}/"
+            r"[A-Za-z0-9_-]{1,130}\.(jpg|jpeg|png|webp)",
             url,
         )
         is not None,
@@ -85,7 +86,10 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch_cover(url, destination):
-    request = Request(url, headers={"User-Agent": "Taiyou-Manga-Controller/0.1 private-cover-backfill"})
+    # URL is restricted to the pinned HTTPS MangaDex cover reference by cover_url.
+    request = Request(  # noqa: S310
+        url, headers={"User-Agent": "Taiyou-Manga-Controller/0.1 private-cover-backfill"}
+    )
     with build_opener(NoRedirect()).open(request, timeout=30) as response:
         require(response.status == 200 and response.geturl() == url, "Unexpected cover response")
         data = response.read(MAX_COVER_BYTES + 1)
@@ -177,8 +181,18 @@ def run(token, artefact, root):
                 "metadata": fields,
             }
         )
-        print(json.dumps({"index": index, "coverValidated": True, "width": checked.width,
-                          "height": checked.height, "protectedFieldsSkipped": excluded}), flush=True)
+        print(
+            json.dumps(
+                {
+                    "index": index,
+                    "coverValidated": True,
+                    "width": checked.width,
+                    "height": checked.height,
+                    "protectedFieldsSkipped": excluded,
+                }
+            ),
+            flush=True,
+        )
     candidate_path = root / "candidates.json"
     candidate_path.write_text(
         json.dumps({"schemaVersion": 1, "mediaKind": "manga-metadata-candidates", "candidates": candidates}),
@@ -199,9 +213,20 @@ def run(token, artefact, root):
     )
     approved = root / "approved-plan.json"
     approved.write_text(json.dumps(plan, sort_keys=True), encoding="utf-8")
-    print(json.dumps({"status": "metadata-preview-verified", "revision": BASE,
-                      "fields": len(plan["changes"]), "covers": 5, "conflicts": 0,
-                      "chapterOrPageWrites": 0, "protectedFieldsSkipped": skipped}), flush=True)
+    print(
+        json.dumps(
+            {
+                "status": "metadata-preview-verified",
+                "revision": BASE,
+                "fields": len(plan["changes"]),
+                "covers": 5,
+                "conflicts": 0,
+                "chapterOrPageWrites": 0,
+                "protectedFieldsSkipped": skipped,
+            }
+        ),
+        flush=True,
+    )
     # The owner explicitly approved this exact conditional five-title operation.
     # Existing apply recalculates and compares the entire preview before committing.
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -218,22 +243,48 @@ def run(token, artefact, root):
             require(row == prior, "Unrelated catalogue record changed")
         else:
             require(
-                all(row.get(k) == v for k, v in prior.items()
-                    if k not in {*FIELDS, "cover", "metadataSources"}),
+                all(
+                    row.get(k) == v
+                    for k, v in prior.items()
+                    if k not in {*FIELDS, "cover", "metadataSources"}
+                ),
                 "Non-publication data changed",
             )
     for index, slug in enumerate(SOURCES, 1):
         row = next(item for item in after if item["id"] == opaque("mng", slug + "/series"))
-        print(json.dumps({"index": index, "cover": bool(row.get("cover")),
-                          "synopsis": bool(row.get("synopsis")), "creators": len(row["creators"]),
-                          "creatorRoles": len(row.get("creatorRoles", [])), "tags": len(row["tags"]),
-                          "aliases": len(row["aliases"]), "publicationStatus": row["publicationStatus"],
-                          "provenanceFields": sorted(row.get("metadataSources", {}))}), flush=True)
-    print(json.dumps({"status": "verified-five-publication-backfill", "revision": after_sha,
-                      "previousRevision": BASE, "coversAdded": result["coversAdded"],
-                      "fieldsUpdated": result["changes"], "rightsSidecars": result["coverRightsStored"],
-                      "chapterOrPageWrites": 0, "unrelatedRecordsPreserved": 7,
-                      "originalPathsPreserved": True, "publicMediaArtifacts": 0}), flush=True)
+        print(
+            json.dumps(
+                {
+                    "index": index,
+                    "cover": bool(row.get("cover")),
+                    "synopsis": bool(row.get("synopsis")),
+                    "creators": len(row["creators"]),
+                    "creatorRoles": len(row.get("creatorRoles", [])),
+                    "tags": len(row["tags"]),
+                    "aliases": len(row["aliases"]),
+                    "publicationStatus": row["publicationStatus"],
+                    "provenanceFields": sorted(row.get("metadataSources", {})),
+                }
+            ),
+            flush=True,
+        )
+    print(
+        json.dumps(
+            {
+                "status": "verified-five-publication-backfill",
+                "revision": after_sha,
+                "previousRevision": BASE,
+                "coversAdded": result["coversAdded"],
+                "fieldsUpdated": result["changes"],
+                "rightsSidecars": result["coverRightsStored"],
+                "chapterOrPageWrites": 0,
+                "unrelatedRecordsPreserved": 7,
+                "originalPathsPreserved": True,
+                "publicMediaArtifacts": 0,
+            }
+        ),
+        flush=True,
+    )
 
 
 def main():
