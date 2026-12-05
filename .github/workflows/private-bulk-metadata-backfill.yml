@@ -1,0 +1,49 @@
+name: Owner-approved five-title publication metadata backfill
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  metadata-only:
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      github.actor == 'AdityaSreevatsaK' &&
+      github.event.issue.number == 36 &&
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.login == 'AdityaSreevatsaK' &&
+      github.event.comment.body == '/manga-metadata-backfill 47490340957'
+    concurrency:
+      group: manga-canonical-hf-commits
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    environment: hf-manga-upload
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Controller
+        run: |
+          python -m pip install --upgrade 'setuptools>=84.1.0'
+          python -m pip install -e '.[huggingface]'
+      - name: Retrieve pinned review metadata only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          install -d -m 700 "${RUNNER_TEMP}/five-bulk-metadata"
+          gh api repos/RichardDaffern/Manga-Retriever/actions/artifacts/15920202129/zip > "${RUNNER_TEMP}/five-bulk-metadata/metadata.zip"
+      - name: Validate covers and perform approved metadata-only preview and apply
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HOME: ${{ runner.temp }}/five-bulk-metadata/hf
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_PROGRESS_BARS: '1'
+        run: python -m scripts.backfill_bulk_metadata
+      - name: Remove private runner files
+        if: always()
+        run: rm -rf -- "${RUNNER_TEMP}/five-bulk-metadata"
