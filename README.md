@@ -128,7 +128,7 @@ Install development dependencies:
 
 Normal [CI](.github/workflows/ci.yml) runs these checks with synthetic inputs on **Windows and Linux, Python 3.11 and 3.12**. It never requires original manga images or private HF write tokens.
 
-Some *separately protected*, historically owner-authorised GitHub workflows have performed real HF data operations; treat them as special cases requiring review, not reusable generic import tools. The [read-only live management smoke](.github/workflows/private-manga-management-smoke.yml) validates the private catalogue but has dated five-title expectations that must be updated as the library grows.
+The [read-only live management smoke](.github/workflows/private-manga-management-smoke.yml) validates the current private catalogue without fixed historical totals. Completed one-off workflows are retired from executable Actions; their scripts and Git history remain. See [Actions housekeeping](docs/ACTIONS_HOUSEKEEPING.md) for retention, audit and recovery policy.
 
 The original source registry and private exports stay in ignored locations such as .manga-controller/, reports/, backups/, downloads/, private/ and bundles/. Never commit those files.
 

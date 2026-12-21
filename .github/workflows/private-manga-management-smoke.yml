@@ -1,9 +1,6 @@
 name: Read-only live private Manga Controller management smoke
 
 on:
-  push:
-    branches: [master]
-    paths: ['.github/workflows/private-manga-management-smoke.yml']
   workflow_dispatch:
 
 permissions:
@@ -43,18 +40,18 @@ jobs:
 
           token = os.environ['HF_TOKEN']
           api, revision, paths, _, entries = snapshot(token)
-          if len(entries) != 5:
-              raise RuntimeError("Unexpected private catalogue series count")
+          if not entries:
+              raise RuntimeError("Private catalogue is unexpectedly empty")
           rows = list_entries(entries)
-          if len(rows) != 5 or title_conflicts(entries):
+          if len(rows) != len(entries) or title_conflicts(entries):
               raise RuntimeError("Manga list or duplicate detection failed")
           report = quick_integrity(entries, paths)
           if (
               not report['complete']
-              or report['series'] != 5
-              or report['chapters'] != 587
-              or report['pages'] != 14635
-              or completeness(entries)['complete'] != 5
+              or report['series'] != len(entries)
+              or report['chapters'] != sum(len(entry['chapters']) for entry in entries)
+              or report['pages'] != sum(chapter['pageCount'] for entry in entries for chapter in entry['chapters'])
+              or completeness(entries)['complete'] != len(entries)
           ):
               raise RuntimeError("Private manga integrity or metadata completeness failed")
           samples = 0
@@ -72,7 +69,7 @@ jobs:
               'series': len(entries),
               'chapters': report['chapters'],
               'pages': report['pages'],
-              'privateCoversAndMetadata': 5,
+              'privateCoversAndMetadata': completeness(entries)['complete'],
               'chaptersSampled': samples,
               'revision': revision,
               'remoteWrites': 0
