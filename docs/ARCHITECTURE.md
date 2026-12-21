@@ -1,6 +1,6 @@
 # Manga Controller Architecture
 
-**Updated:** 20 November 2026. This describes the current code, including private Hugging Face operations that did not exist in the original offline-only architecture.
+**Updated:** 22 December 2026. This describes the current code, including private Hugging Face operations that did not exist in the original offline-only architecture.
 
 ## Component boundary
 
@@ -91,7 +91,7 @@ Never use browser links containing HF bearer tokens. The reader's authenticated 
 
 Normal ci.yml runs Ruff, mypy, unittest and pip-audit on Windows/Linux, Python 3.11/3.12 with synthetic inputs. No private content is needed.
 
-A separately protected live read-only smoke workflow checks private data at one revision. Historic one-off upload/migration workflows may contain private writes and should never be triggered as generic CI. The existence of an Actions workflow is **not evidence** that a live upload succeeded.
+A separately protected live read-only smoke workflow checks private data at one revision. Completed one-off upload/migration workflows were retired in PR #48; their code and evidence remain historical. The generic protected ingest serialises authorised jobs after the command gate. See [Project state](PROJECT_STATE.md) and [Actions housekeeping](ACTIONS_HOUSEKEEPING.md). The existence of an Actions workflow is **not evidence** that a live upload succeeded.
 
 ## Architectural limitations and extensions
 
@@ -104,3 +104,7 @@ A separately protected live read-only smoke workflow checks private data at one 
 - Dangerous full-dataset wipe and irreversible per-title purge remain unavailable.
 
 For fuller design, operational usage and failure handling, start with [REPOSITORY_HANDBOOK.md](REPOSITORY_HANDBOOK.md) and [AI_AGENT_PLAYBOOK.md](AI_AGENT_PLAYBOOK.md).
+
+## Private agent staging and runtime dependencies
+
+Python 3.11+ package (CI 3.11/3.12), setuptools, Pillow >=13,<14; optional huggingface-hub >=0.35,<3. Development extras: Ruff, mypy and pip-audit. No persistent Controller server or deployment target. The owner may stage one verified candidate privately with `scripts/stage_manga_for_github.py`; `scripts/github_manga_ingest.py` enforces immutable package checks, exact preview fingerprint and parent revision, then uses the generic bulk and metadata modules with deep read-back. See [private import guide](GITHUB_AGENT_PRIVATE_IMPORT.md). Reader and Retriever own their own runtimes and permissions.

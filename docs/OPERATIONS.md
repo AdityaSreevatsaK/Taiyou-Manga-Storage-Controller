@@ -1,6 +1,6 @@
 # Windows and Private Hugging Face Operating Guide
 
-**Updated:** 20 November 2026. Begin with [Repository Handbook](REPOSITORY_HANDBOOK.md) for architecture and recovery. For the complete menu mapping, see [Novel Controller Parity](NOVEL_CONTROLLER_PARITY.md).
+**Updated:** 22 December 2026. Begin with [Repository Handbook](REPOSITORY_HANDBOOK.md) for architecture and recovery. For the complete menu mapping, see [Novel Controller Parity](NOVEL_CONTROLLER_PARITY.md).
 
 ## 1. Install on Windows
 
@@ -15,7 +15,7 @@ Open **00_manga_storage_menu.cmd** or:
 
     .venv\Scripts\python.exe -m taiyou_manga menu
 
-The main menu offers 20 options including bulk upload/download, list, conflict checks, status, integrity, sync, catalogue backup, covers, metadata, Retriever comparison and **reversible** single-manga de-list/restore. The full dataset clear option is deliberately disabled.
+The main menu offers 21 options including bulk upload/download, list, conflict checks, status, integrity, sync, catalogue backup, covers, metadata, Retriever comparison and **reversible** single-manga de-list/restore. The full dataset clear option is deliberately disabled.
 
 ## 2. Read-only status first
 
@@ -147,3 +147,7 @@ Record a run URL, current SHA and whether a private write actually occurred. A g
 The GitHub workflow checks Windows/Linux with Python 3.11 and 3.12.
 
 See [AI Agent Playbook](AI_AGENT_PLAYBOOK.md) for contributor protocols and [Data Contract](DATA_CONTRACTS.md) for storage schema.
+
+## 11. Protected remote intake and partial publication
+
+For private staging and owner-only preview/apply see [GitHub agent import](GITHUB_AGENT_PRIVATE_IMPORT.md). Do not use completed one-off scripts or expired source artefacts as new import routes. If page publication succeeds but enrichment fails, preserve the verified manga and use a fresh metadata-only preview; do not automatically re-upload media or roll back. If a private run is queued or awaiting approval, inspect actual jobs and current revision before retrying. For current evidence and gaps see [Project state](PROJECT_STATE.md).

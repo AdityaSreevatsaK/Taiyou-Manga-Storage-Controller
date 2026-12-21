@@ -1,6 +1,6 @@
 # AI Agent Playbook: Taiyou Manga Storage Controller
 
-**Applies to:** coding agents, review agents, security agents and future ChatGPT/Codex sessions working in this repository. **Last verified:** 20 November 2026.
+**Applies to:** coding agents, review agents, security agents and future ChatGPT/Codex sessions working in this repository. **Last verified:** 22 December 2026.
 
 This file expands the mandatory short-form root [AGENTS.md](../AGENTS.md). Read the current [REPOSITORY_HANDBOOK.md](REPOSITORY_HANDBOOK.md), [DATA_CONTRACTS.md](DATA_CONTRACTS.md) and relevant source files before producing a plan or making modifications.
 
@@ -216,7 +216,7 @@ These are deliberate boundaries. Escalate proposals that would cross them rather
 - [Repository Handbook](REPOSITORY_HANDBOOK.md): purpose, architecture, current state, schema, commands, recovery and limitations.
 - [Data Contract](DATA_CONTRACTS.md): canonical dataset and page/cover metadata.
 - [Architecture](ARCHITECTURE.md): component boundaries and data flow.
-- [Novel Controller Parity](NOVEL_CONTROLLER_PARITY.md): 20-option menu details.
+- [Novel Controller Parity](NOVEL_CONTROLLER_PARITY.md): 21-option menu details.
 - [Metadata Reconciliation](METADATA_RECONCILIATION_CONTRACT.md): source candidate and cover safety contract.
 - [Safety and Recovery](SAFETY_AND_RECOVERY.md): older recovery details, may include historical limitations.
 - [Identity Migration](IDENTITY_MIGRATION.md): private registry moves.
@@ -226,10 +226,14 @@ These are deliberate boundaries. Escalate proposals that would cross them rather
 
 When the implementation changes, update this index, README entry points and all affected active contracts. Prefer to mark a historical instruction superseded and link current policy rather than silently rewriting the migration history.
 
-### Explicitly bounded December 2026 batch continuation
+## Historical December batch
 
-The owner expressly authorised the five already-previewed immutable packages as a single sequence on 5 December 2026, including documented review exceptions. The dedicated `approved_bulk_continuation` workflow is a one-batch exception to repeated interactive preview approval, not a general auto-approval option. It must reproduce all five original exact fingerprints at the pinned baseline, require the separately approved first title's verified final revision as the starting head, reject any unexpected catalogue or candidate changes, and run the existing exact revision/fingerprint guarded writer sequentially for the remaining four. Keep the protected environment, explicit apply flag, append-only checks, backups and deep verification. Stop at the first failure; do not resume a partial batch or extend the scope without new exact approval. All other operations retain the ordinary per-preview approval rule. No environment reviewer requirements are changed.
+The owner-authorised five-candidate sequence completed on 4 December; its metadata-only backfill completed on 5 December. The fixed-scope exception is exhausted and its workflows were retired in PR #48. Historical scripts and tests remain for audit, not reusable authorisation. New writes require their own exact approved preview and current protected environment. See [project state](PROJECT_STATE.md) and [Actions housekeeping](ACTIONS_HOUSEKEEPING.md).
 
 ## Actions housekeeping
 
 Follow [Actions housekeeping](ACTIONS_HOUSEKEEPING.md) and the root standing responsibility. The December batch continuation is completed historical evidence, not an active workflow or reusable authorisation.
+
+## Dynamic state and material-change handover
+
+Use the root AGENTS.md discovery checklist, [project state](PROJECT_STATE.md) and exact current source. Inspect source and consumer validators before changing contracts. Keep the status document dated; label source-only, partial, planned, retired and live verification separately. After material changes, update the affected active contracts and Engineering Control Centre passport/pointers through validated PRs; record the source and coordination commits. Do not copy private operational details into the public repository. Recheck current PR overlap before publishing.
