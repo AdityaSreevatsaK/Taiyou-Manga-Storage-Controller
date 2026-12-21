@@ -1,7 +1,7 @@
 # AI Agent Operating Contract
 
 **Repository:** AdityaSreevatsaK/Taiyou-Manga-Storage-Controller.
-**Canonical branch:** master. **Updated:** 20 November 2026.
+**Canonical branch:** master. **Updated:** 22 December 2026.
 
 **Mandatory reading:** [Repository Handbook](docs/REPOSITORY_HANDBOOK.md), [AI Agent Playbook](docs/AI_AGENT_PLAYBOOK.md), [Canonical Data Contract](docs/DATA_CONTRACTS.md), and the actual code/tests relevant to the current task. These documents provide detail; this file gives the essential guardrails.
 
@@ -18,9 +18,9 @@ Do not edit unrelated repositories without separate explicit owner approval.
 
 ## Start every task by checking reality
 
-1. Inspect latest master SHA, status, open PRs, GitHub Actions conclusions and affected code/tests.
-2. Read this file and the relevant current contracts. Dated migration write-ups and old conversation summaries may be obsolete.
-3. Distinguish implementation, merged changes, successful CI, **read-only private validation** and **confirmed production writes**. Never conflate them.
+1. Before substantial work, inspect `git status --short --branch`, HEAD, current upstream/default branch, recent commits/diffs, open PRs/issues and exact-head CI jobs. If working through a connector without a checkout, inspect remote refs and explicitly record that local status is unavailable. Read actual entry points, relevant tests, dependency configuration, workflow triggers and release/deployment evidence; a green PR is not a live release.
+2. Read [the dated project state](docs/PROJECT_STATE.md) and relevant source contracts. Compare evidence in this order: current code/tests and live observations; current canonical contracts; dated evidence; historical notes or AI summaries. Resolve discrepancies explicitly, not by guessing.
+3. Label each capability as planned, partial, implemented, CI-verified, merged, read-only live verified, production-write verified, or retired. Record revision/date and limitations; do not conflate them.
 4. For tasks involving the private dataset, fetch the **current** dataset SHA and verify it is private. If access is unavailable, state that honestly.
 5. Identify exact manga, chapter and page IDs affected, expected backups and rollback.
 6. Scope work to a focused branch and PR. Do not bypass required CI gates.
@@ -54,7 +54,7 @@ Keep the catalogue publication **last** after complete validated media. Use chec
 - Keep original files and private reports under gitignored local paths. Do not commit real manga pages or real covers as tests; use synthetic images.
 - Permission to store privately is not proof of permission to redistribute. Record attribution and supplied rights evidence; do not expose unrestricted artwork URLs.
 - Do not make a private dataset public, create a new dataset as a workaround, or use an unscoped environment token.
-- Ordinary CI is synthetic and token-free. Historic protected GitHub Actions workflows may read/write private HF under explicit owner-approved gates; treat them as **special-case operations**, not a general CI exception.
+- Ordinary CI is synthetic and token-free. Protected generic ingest and recovery workflows may read/write private HF only under their current owner-approved gates; retired one-off workflows are historical, not reusable approval. Read-only health checks are separate from CI.
 
 ## Flat numbered source images
 
@@ -101,20 +101,20 @@ not a production upload. Report the actual verified post-write revision.
 
 ## Current state and dated caveats
 
-On 20 November 2026 the private canonical dataset's **read-only** verification observed **5 manga, 587 chapters, 14,635 pages, five covers and complete publication metadata**, revision 0942616f03e165c7f9e4258110c9fdb4b085f1fc. Check current data; these figures are **not** permanent invariants. See [the read-only live check](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/actions/runs/44721448011).
-
-ReLIFE and four other selected titles were migrated/uploaded; five-title cover/metadata backfill completed. The general-purpose Novel-style menu and API were merged in PR #28. General bulk uploads, cover ZIP imports and reversible de-listing have **synthetic CI coverage**, not comprehensive production write tests. Do not describe them as end-to-end production-proven without new evidence.
-
-**Historic root ReLIFE artefacts are recovery sources only.** Old documents still referencing paused migrations, ReLIFE-only writes or unimplemented HF tools are historical; update them carefully rather than reintroducing obsolete restrictions.
+Use [Project state and evidence](docs/PROJECT_STATE.md) as the single dated capability and operational baseline. Do not hardcode historical inventory totals, presume protected environment settings, or replay completed batch approvals. The current repository has no application deployment; its operational release boundary is the protected HF commit and reader compatibility. Do not run private checks solely to update documentation.
 
 ## Required end-of-task report
 
 Report: repository and exact branch/PR, files changed, tests and CI conclusions, whether **any** private dataset files changed, revisions and backup if applicable, known limitations, and specific next safe action. If blocked, state precisely what is missing. Do not promise work will continue autonomously unless a scheduled automation has actually been created.
 
-### Explicitly bounded December 2026 batch continuation
+## Retired batch procedures
 
-The owner expressly authorised the five already-previewed immutable packages as a single sequence on 5 December 2026, including documented review exceptions. The dedicated `approved_bulk_continuation` workflow is a one-batch exception to repeated interactive preview approval, not a general auto-approval option. It must reproduce all five original exact fingerprints at the pinned baseline, require the separately approved first title's verified final revision as the starting head, reject any unexpected catalogue or candidate changes, and run the existing exact revision/fingerprint guarded writer sequentially for the remaining four. Keep the protected environment, explicit apply flag, append-only checks, backups and deep verification. Stop at the first failure; do not resume a partial batch or extend the scope without new exact approval. All other operations retain the ordinary per-preview approval rule. No environment reviewer requirements are changed.
+The December batch and metadata workflows are completed historical operations, not active routes or reusable approvals. See [Project state](docs/PROJECT_STATE.md).
 
 ## GitHub Actions housekeeping and zero-cost operation
 
 Before substantial work and at handover, inspect current workflows, paginated runs, artefacts and caches, retention settings and active jobs; record unavailable endpoints rather than guessing. Avoid paid capacity, routine uploads/caches and duplicate PR runs. Routine CI artefacts, if justified, must expire after 1 day; diagnostics/deployment artefacts after 7 days unless an explicitly documented recovery/audit need requires longer. Never upload private media, credentials or private reports. Preserve branch checks, latest known-good CI, production/rollback/recovery/security evidence and any unconsumed handover. Delete only reviewed redundant resources; verify actual deletion and bytes, never infer reclaimed storage from expired records. No automatic destructive schedule. See [Actions housekeeping](docs/ACTIONS_HOUSEKEEPING.md) for the retired workflows, guarded cleanup and evidence. Reconcile material changes with the Engineering Control Centre.
+
+## Standing Engineering Control Centre synchronisation
+
+After every material change, reconcile the relevant private Engineering Control Centre passport, registry/dependency and contract pointers where facts changed. Follow that repository's coordination and validation rules: record exact PR/commit, tests, current verification level, architectural impact, unresolved risks and next action; use a focused reviewed PR and verify merge. Keep private coordination content, real media, identifiers and personal data out of public documentation. Routine generated artefacts alone do not require a registry edit. If access or validation is blocked, state the exact blocker and leave a bounded handover. Synchronisation grants no additional deployment, data-write or cross-repository permissions.

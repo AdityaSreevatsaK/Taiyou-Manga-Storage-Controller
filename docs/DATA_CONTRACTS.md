@@ -137,7 +137,7 @@ The first ReLIFE upload created legacy **root** catalogue.json, manifests/<ch_id
 
 The canonical migration completed on 20 November 2026 and the five-title catalogue/cover upload was verified subsequently. Historical migration preconditions and old docs should be read as **the procedure that was followed**, not instructions to pause every future upload. Do **not** delete the legacy originals without a new independently backed-up approval.
 
-**Dated verification:** read-only protected run [44721448011](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/actions/runs/44721448011) confirmed 5 entries, 587 chapters, 14,635 pages, 5 covers/metadata and a sample chapter manifest per title at revision 0942616f03e165c7f9e4258110c9fdb4b085f1fc. Future agents must re-read the current private SHA.
+**Dated verification:** See [Project state](PROJECT_STATE.md) for the November read-only baseline and December production evidence. Future agents must inspect the current private SHA under appropriate authorisation.
 
 ## Write/rollback policy
 
@@ -152,3 +152,5 @@ The canonical migration completed on 20 November 2026 and the five-title catalog
 A library.json backup is not a full-media backup. Full-media deletion remains outside ordinary Controller functionality.
 
 [Repository Handbook](REPOSITORY_HANDBOOK.md) | [AI Agent Playbook](AI_AGENT_PLAYBOOK.md) | [Novel-style operations](NOVEL_CONTROLLER_PARITY.md)
+
+Publication status `dropped` is syntactically accepted following PR #37. Its exact publication meaning and the Library correction recovery contract remain open in #38; do not reinterpret existing values or use it as personal reading state. New private staging envelopes and command guards are documented in [GitHub agent import](GITHUB_AGENT_PRIVATE_IMPORT.md), not a new reader schema.

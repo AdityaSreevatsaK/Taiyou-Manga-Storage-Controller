@@ -1,6 +1,6 @@
 # Architecture and Operational Decisions
 
-**Updated:** 20 November 2026. This is a **dated decision log**, not an authorisation to perform new private data mutations. Earlier design restrictions remain part of the history but are clearly marked when superseded.
+**Updated:** 22 December 2026. This is a **dated decision log**, not an authorisation to perform new private data mutations. Earlier design restrictions remain part of the history but are clearly marked when superseded.
 
 | Date | Decision | Rationale / consequences |
 |---|---|---|
@@ -46,3 +46,15 @@ Some older standalone migration write-ups intentionally retain their pre-migrati
 The date of a decision does not provide current dataset status. Always read the latest private SHA before asserting that a title is present or an operation is safe.
 
 [AI Agent Playbook](AI_AGENT_PLAYBOOK.md) | [Repository Handbook](REPOSITORY_HANDBOOK.md)
+
+## Subsequent decisions (November–December 2026)
+
+| Date | Decision and rationale |
+|---|---|
+| 20 Nov | Flat numeric sources use the same canonical builder (PR #32); damaged JPEGs must be diagnosed/repaired non-destructively and visually reviewed (PRs #33–34), not accepted by extension or guessed fill. |
+| 23–26 Nov | Accept the reader's five publication status values including dropped (PR #37); semantic distinction remains open in #38. Private staged owner-agent ingest (PR #35), fail-closed apply switch and synthetic rehearsal (#40). |
+| 4 Dec | Preserve expiring source privately before preparation (#41–42); reject ambiguous chapter labels, distinguish leading chapter labels from descriptive references (#43). One bounded sequence (#44) was approved and verified, not a reusable waiver. |
+| 5 Dec | Pinned metadata candidates and original cover bytes were backfilled atomically without page writes (#45); retain protected values even if a source differs. |
+| 21 Dec | Retire completed workflows and retain operational evidence; job-level ingest concurrency, cancellable obsolete PR CI, guarded zero-cost housekeeping (#48). Keep manual legacy recovery. |
+
+See [project state](PROJECT_STATE.md) for verification and remaining gaps. These decisions do not authorise new production writes.

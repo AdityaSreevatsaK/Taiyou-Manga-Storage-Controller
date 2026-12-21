@@ -1,6 +1,6 @@
 # Taiyou Manga Storage Controller: Repository Handbook
 
-**Last reconciled:** 20 November 2026. **Canonical branch:** master.
+**Last reconciled:** 22 December 2026. **Canonical branch:** master.
 **Scope:** This is the operating and engineering handbook for the **Manga Storage Controller**. Read [../AGENTS.md](../AGENTS.md) before using an AI coding agent, and [AI_AGENT_PLAYBOOK.md](AI_AGENT_PLAYBOOK.md) for the full agent procedure.
 
 ## 1. What this repository is for
@@ -29,32 +29,9 @@ The Controller deliberately separates:
 
 Do not change another repository as part of a Controller task unless separately authorised. Reference its **current code**, not screenshots or descriptions of a past revision. Changes to shared schema require explicit cross-repository compatibility review.
 
-## 3. Current verified production state (historical snapshot)
+## 3. Current state and evidence
 
-As verified via a **read-only private dataset smoke check** on 20 November 2026 (GitHub Actions run 44721448011), the canonical dataset contained:
-
-| Metric | Verified value |
-|---|---|
-| Manga | 5 |
-| Chapters | 587 |
-| Pages | 14,635 |
-| Real covers and complete publication metadata | 5 titles |
-| Sample chapter manifests read | 5 |
-| Remote mutations by that check | 0 |
-| Dataset revision at that check | 0942616f03e165c7f9e4258110c9fdb4b085f1fc |
-
-The five titles are **ReLIFE**, **Kaichou wa Maid-sama!**, **Last Game**, **Love So Life**, and **Onizuka-chan and Sawarida-kun**. These are a dated reference, **not a current live-state assertion**. Whenever working in a new session, fetch the latest private revision and inspect the catalogue again. Do not require exactly five titles forever; the smoke workflow used five as its then-current invariant and will need updating as the catalogue grows.
-
-Historical milestones:
-1. ReLIFE entered the dataset using an incompatible legacy root layout.
-2. ReLIFE was migrated to the canonical data/ layout while preserving old media and identities.
-3. The other four titles were uploaded through protected incremental workflows.
-4. All five were enriched with original source-cover bytes, creator roles, synopsis, aliases, tags, publication status and source provenance.
-5. Novel Controller-style manga management tools were merged in Controller PR #28 (with follow-up documentation PR #29 and protected read-only smoke PR #30). All four CI jobs succeeded after merge.
-
-Useful evidence: [Controller PR #28](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/pull/28), [CI run 44721448283](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/actions/runs/44721448283), [read-only dataset smoke](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/actions/runs/44721448011).
-
-**Rights caveat:** The owner's request to preserve private covers and pages does not establish an independently verified licence to redistribute those files. Never expose original media or tokens on a public endpoint.
+[Project state and evidence](PROJECT_STATE.md) is the dated source for operational history, capability classifications, verified release milestones and gaps. The five-title November inventory is historical; later imports and metadata enrichment succeeded. Do not extrapolate live state from a historical run. A catalogue backup or HF recovery ref is not an independent original-media backup.
 
 ## 4. Architecture and data flow
 
@@ -125,6 +102,9 @@ There are two complementary command surfaces:
 | src/taiyou_manga/storage.py | Mock storage and read-only Hugging Face adapter |
 | src/taiyou_manga/hf_recovery.py, hf_canonical_migrate.py | Historic ReLIFE recovery and canonical data migration |
 | src/taiyou_manga/relife_*, selected_* | Historic one-off ReLIFE/four-title source and upload workflows |
+| scripts/stage_manga_for_github.py, github_manga_ingest.py | Generic private staging, exact preview/apply, deep verification |
+| src/taiyou_manga/flat_import.py | Numeric flat image source preview and grouping |
+| scripts/quarantine_bulk_source.py, prepare_quarantined_bulk.py, approved_bulk_continuation.py, backfill_bulk_metadata.py | Completed fixed-scope bulk intake/backfill; retained for historical audit, not general use |
 | scripts/prepare_five_metadata_handover.py | Historical five-title checksum-pinned source conversion |
 | .github/workflows/ci.yml | Offline synthetic checks on Windows/Linux and Python 3.11/3.12 |
 | .github/workflows/private-manga-management-smoke.yml | Owner-protected, read-only live data sanity check |
@@ -180,7 +160,7 @@ The catalogue is **data/library.json**, not a root catalogue.json or the local b
       ]
     }
 
-The example is **illustrative and synthetic**, not actual private data. Optional publication fields include synopsis, creatorRoles, cover, and metadataSources. Publication status values: unknown, ongoing, completed, hiatus. Reading direction values: vertical, rtl, ltr. Cross-series chapter IDs must be unique; chapter sequence values are non-negative and distinct within the series. The reader validates the contract.
+The example is **illustrative and synthetic**, not actual private data. Optional publication fields include synopsis, creatorRoles, cover, and metadataSources. Publication status values: unknown, ongoing, completed, hiatus, dropped (syntactically supported; semantic review in #38). Reading direction values: vertical, rtl, ltr. Cross-series chapter IDs must be unique; chapter sequence values are non-negative and distinct within the series. The reader validates the contract.
 
 Each chapter manifest at data/manifests/ch_....json uses schemaVersion 1, mediaKind manga, chapterId and a pages array. Each page includes id (pg_*), **relative** assetPath (manga/<mng_id>/<ch_id>/<pg_id>.<ext>), mimeType, width, height, byteSize and sha256. Physical image files are prefixed with data/. Page order is the manifest array order; do not assume a new filename sort order.
 
@@ -334,7 +314,7 @@ Evidence hierarchy: actual live read-only revision + file/manifests verification
 
 ## 11. Known limitations and priorities for later improvements
 
-- Generic new-title HF uploads, cover ZIP imports and reversible de-list/restore have synthetic regression coverage and CI, but were **not all exercised with live production mutations** at the time of this handbook. Require isolated private staging tests before describing them as production-proven.
+- Specific staged new-title uploads and metadata/cover updates are production-verified. Direct generic cover ZIP, de-list/restore and broader failure/recovery cases still require isolated authorised tests. See [Project state](PROJECT_STATE.md).
 - Quick inspection counts and file paths, not complete image SHA-256s. Deep mode may be resource-intensive. The read-only smoke samples manifests, not every page.
 - Local sync is catalogue-structure comparison, not complete byte-for-byte local/remote reconciliation.
 - Title matching cannot prove a source edition is correct. Ambiguous sources require human review.

@@ -6,6 +6,8 @@ The public repository contains code and synthetic tests, **never private manga c
 
 ## Start here
 
+[Documentation index](docs/README.md)
+
 | Audience | Primary documentation |
 |---|---|
 | Owner using the Windows menu | [Windows and HF operating guide](docs/OPERATIONS.md) |
@@ -14,7 +16,8 @@ The public repository contains code and synthetic tests, **never private manga c
 | New session / handover | [Ready-to-copy AI session prompt](docs/SESSION_HANDOVER_PROMPT.md) |
 | Integrating Reader / Retriever | [Canonical data contract](docs/DATA_CONTRACTS.md) |
 | Reviewing storage/security | [Architecture](docs/ARCHITECTURE.md), [Decisions](docs/DECISIONS.md), [Safety and recovery](docs/SAFETY_AND_RECOVERY.md) |
-| Comparing against Novel Controller | [20-option feature parity](docs/NOVEL_CONTROLLER_PARITY.md) |
+| Comparing against Novel Controller | [21-option feature parity](docs/NOVEL_CONTROLLER_PARITY.md) |
+| Current verified capabilities and history | [Project state and evidence](docs/PROJECT_STATE.md) |
 | Future priorities | [Current roadmap](docs/ROADMAP.md) |
 
 **Important:** The Controller was initially offline-only, and some historical docs describe the earlier ReLIFE migration hold. That migration **completed**. Follow the current handbook, data contract and code rather than a dated migration warning.
@@ -44,7 +47,7 @@ Private dataset: **AdityaSreevatsaK/Taiyous-Manga**.
 
 The reader owns URL slugs, private asset serving, offline reading, bookmarks, reading progress, personal tags and collections. Those are not the Controller's catalogue fields.
 
-**Dated evidence, not a permanent inventory:** On 20 November 2026, a protected read-only live check verified **5 manga, 587 chapters, 14,635 pages and five real covers with metadata**, at dataset revision 0942616f03e165c7f9e4258110c9fdb4b085f1fc. See [the verified run](https://github.com/AdityaSreevatsaK/Taiyou-Manga-Storage-Controller/actions/runs/44721448011). Check the current revision before making claims about live data.
+**Current evidence:** See [Project state and evidence](docs/PROJECT_STATE.md) for dated production verification, capability classifications, limitations and historical milestones. Recheck the actual private revision before any authorised live operation.
 
 ## Quick start: Windows
 
@@ -56,7 +59,7 @@ In PowerShell or Command Prompt:
     .venv\Scripts\python.exe -m pip install -e ".[huggingface]"
     .venv\Scripts\python.exe -m taiyou_manga menu
 
-You can also open **00_manga_storage_menu.cmd** once the package is installed. The default interactive menu provides 20 numbered options. For the original **offline** local menu, run:
+You can also open **00_manga_storage_menu.cmd** once the package is installed. The default interactive menu provides 21 numbered options. For the original **offline** local menu, run:
 
     .venv\Scripts\python.exe -m taiyou_manga offline-menu
 
@@ -128,7 +131,7 @@ Install development dependencies:
 
 Normal [CI](.github/workflows/ci.yml) runs these checks with synthetic inputs on **Windows and Linux, Python 3.11 and 3.12**. It never requires original manga images or private HF write tokens.
 
-Some *separately protected*, historically owner-authorised GitHub workflows have performed real HF data operations; treat them as special cases requiring review, not reusable generic import tools. The [read-only live management smoke](.github/workflows/private-manga-management-smoke.yml) validates the private catalogue but has dated five-title expectations that must be updated as the library grows.
+Normal CI is offline and synthetic. The protected generic ingest and manual recovery workflows are distinct from CI; completed one-off batch workflows are retired. The read-only management smoke still has a historical fixed-size baseline; see the roadmap before dispatch.
 
 The original source registry and private exports stay in ignored locations such as .manga-controller/, reports/, backups/, downloads/, private/ and bundles/. Never commit those files.
 
