@@ -241,6 +241,8 @@ class PrivateGitHubImportTests(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, workflow)
+        self.assertNotIn("\nconcurrency:", workflow)
+        self.assertIn("\n    concurrency:\n      group: manga-canonical-hf-commits", workflow)
         self.assertNotIn("actions/upload-artifact", workflow)
         self.assertNotIn("contents: write", workflow)
 
