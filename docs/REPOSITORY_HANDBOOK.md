@@ -43,7 +43,7 @@ As verified via a **read-only private dataset smoke check** on 20 November 2026 
 | Remote mutations by that check | 0 |
 | Dataset revision at that check | 0942616f03e165c7f9e4258110c9fdb4b085f1fc |
 
-The five titles are **ReLIFE**, **Kaichou wa Maid-sama!**, **Last Game**, **Love So Life**, and **Onizuka-chan and Sawarida-kun**. These are a dated reference, **not a current live-state assertion**. Whenever working in a new session, fetch the latest private revision and inspect the catalogue again. Do not require exactly five titles forever; the smoke workflow used five as its then-current invariant and will need updating as the catalogue grows.
+The five titles are **ReLIFE**, **Kaichou wa Maid-sama!**, **Last Game**, **Love So Life**, and **Onizuka-chan and Sawarida-kun**. These are a dated reference, **not a current live-state assertion**. Whenever working in a new session, fetch the latest private revision and inspect the catalogue again. Do not require exactly five titles forever; the smoke workflow now checks the current inventory and metadata completeness rather than historical totals.
 
 Historical milestones:
 1. ReLIFE entered the dataset using an incompatible legacy root layout.
@@ -131,7 +131,7 @@ There are two complementary command surfaces:
 | docs/ | Contracts, decisions, operations, safety, recovery and historical migrations |
 | tests/ | Synthetic unit/integration coverage, without private content |
 
-Historic workflows are **not** generic upload recipes and must not be re-run against a changed dataset without renewed review.
+Historic workflows are **not** generic upload recipes. Completed one-off definitions are retired from executable Actions; their original definitions and evidence are indexed in [Actions housekeeping](ACTIONS_HOUSEKEEPING.md). The underlying scripts and tests remain available for separately authorised recovery.
 
 ## 5. Canonical private Hugging Face data contract
 

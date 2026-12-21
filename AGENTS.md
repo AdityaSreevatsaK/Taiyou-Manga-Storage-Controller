@@ -107,6 +107,15 @@ ReLIFE and four other selected titles were migrated/uploaded; five-title cover/m
 
 **Historic root ReLIFE artefacts are recovery sources only.** Old documents still referencing paused migrations, ReLIFE-only writes or unimplemented HF tools are historical; update them carefully rather than reintroducing obsolete restrictions.
 
+## Standing GitHub Actions housekeeping
+
+- Before substantial work and at task closure inspect current workflows, paginated runs, artefacts, caches, retention settings, recent CI and open PRs. Record inaccessible surfaces as unknown, not empty.
+- Strict zero-cost operation: no paid runners, storage or compute upgrades. Ordinary CI remains token-free, synthetic and artefact-free; use the existing four quality matrix jobs. Prefer 1 day for necessary routine CI artefacts and 7 days for justified diagnostics/deployment artefacts; longer retention requires documented necessity. Do not cache or upload private media, credentials, HF caches or reports.
+- Cancel superseded PR CI only; preserve master CI and manual runs. Private operations acquire the shared non-cancelling concurrency group only after the owner command guard passes; never cancel a running production write.
+- Remove completed one-off workflows from the executable directory after verifying completion, recording their immutable source and run evidence, and preserving reusable scripts/tests and recovery records. Do not re-enable historical approvals. Preserve required checks, protected environments, exact revision/approval gates and rollback/audit evidence.
+- Delete only individually verified obsolete resources with no remaining dependency, recovery or audit obligation. Record IDs, sizes, reasons and verified before/after totals. Never delete runs merely because they are old or failed. Never infer storage reclaimed from deleted workflow definitions.
+- Reconcile material changes with the private Engineering Control Centre via its normal PR/CI process; do not publish private catalogue details or credentials. See [Actions housekeeping](docs/ACTIONS_HOUSEKEEPING.md).
+
 ## Required end-of-task report
 
 Report: repository and exact branch/PR, files changed, tests and CI conclusions, whether **any** private dataset files changed, revisions and backup if applicable, known limitations, and specific next safe action. If blocked, state precisely what is missing. Do not promise work will continue autonomously unless a scheduled automation has actually been created.
