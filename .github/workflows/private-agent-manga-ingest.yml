@@ -26,10 +26,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: manga-canonical-hf-commits
-  cancel-in-progress: false
-
 jobs:
   private-manga-import:
     if: >-
@@ -46,6 +42,9 @@ jobs:
           startsWith(github.event.comment.body, '/manga-import ')
         )
       )
+    concurrency:
+      group: manga-canonical-hf-commits
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: hf-manga-upload
     timeout-minutes: 180

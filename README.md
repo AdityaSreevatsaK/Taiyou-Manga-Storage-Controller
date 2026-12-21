@@ -142,3 +142,5 @@ The original source registry and private exports stay in ignored locations such 
 - Whole-dataset deletion remains disabled. Normal "Delete manga" is reversible catalogue de-listing, retaining originals.
 
 **For AI agents, [AGENTS.md](AGENTS.md) is mandatory before changing code.** This repository uses an MIT licence for its software; the licence does **not** apply to third-party manga artwork.
+
+For workflow retention, maintenance and historical execution evidence, see [Actions housekeeping](docs/ACTIONS_HOUSEKEEPING.md).
