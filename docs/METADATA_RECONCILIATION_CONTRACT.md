@@ -1,6 +1,6 @@
 # P0 publication metadata and private covers: Controller contract proposal
 
-**Status as of 20 November 2026:** Implemented in the Controller and used for the completed five-manga private metadata/cover backfill. This page originally documented a proposed cross-repo contract; the proposal is now reflected in the live canonical catalogue. Review current Manga Library parsing compatibility separately. This document describes the **format and reconciliation algorithm**, not an authorisation for a new HF write.
+**Status as of 22 December 2026:** Implemented and used in specific production-verified metadata and original-cover batches in November and December. See [Project state](PROJECT_STATE.md). The generic direct cover ZIP path has synthetic coverage; consumer compatibility must be checked separately. This format is not authorisation for a new HF write.
 
 ## Canonical private dataset
 

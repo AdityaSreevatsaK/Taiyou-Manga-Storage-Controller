@@ -160,7 +160,7 @@ The catalogue is **data/library.json**, not a root catalogue.json or the local b
       ]
     }
 
-The example is **illustrative and synthetic**, not actual private data. Optional publication fields include synopsis, creatorRoles, cover, and metadataSources. Publication status values: unknown, ongoing, completed, hiatus. Reading direction values: vertical, rtl, ltr. Cross-series chapter IDs must be unique; chapter sequence values are non-negative and distinct within the series. The reader validates the contract.
+The example is **illustrative and synthetic**, not actual private data. Optional publication fields include synopsis, creatorRoles, cover, and metadataSources. Publication status values: unknown, ongoing, completed, hiatus, dropped (syntactically supported; semantic review in #38). Reading direction values: vertical, rtl, ltr. Cross-series chapter IDs must be unique; chapter sequence values are non-negative and distinct within the series. The reader validates the contract.
 
 Each chapter manifest at data/manifests/ch_....json uses schemaVersion 1, mediaKind manga, chapterId and a pages array. Each page includes id (pg_*), **relative** assetPath (manga/<mng_id>/<ch_id>/<pg_id>.<ext>), mimeType, width, height, byteSize and sha256. Physical image files are prefixed with data/. Page order is the manifest array order; do not assume a new filename sort order.
 
@@ -314,7 +314,7 @@ Evidence hierarchy: actual live read-only revision + file/manifests verification
 
 ## 11. Known limitations and priorities for later improvements
 
-- Generic new-title HF uploads, cover ZIP imports and reversible de-list/restore have synthetic regression coverage and CI, but were **not all exercised with live production mutations** at the time of this handbook. Require isolated private staging tests before describing them as production-proven.
+- Specific staged new-title uploads and metadata/cover updates are production-verified. Direct generic cover ZIP, de-list/restore and broader failure/recovery cases still require isolated authorised tests. See [Project state](PROJECT_STATE.md).
 - Quick inspection counts and file paths, not complete image SHA-256s. Deep mode may be resource-intensive. The read-only smoke samples manifests, not every page.
 - Local sync is catalogue-structure comparison, not complete byte-for-byte local/remote reconciliation.
 - Title matching cannot prove a source edition is correct. Ambiguous sources require human review.

@@ -6,6 +6,8 @@ The public repository contains code and synthetic tests, **never private manga c
 
 ## Start here
 
+[Documentation index](docs/README.md)
+
 | Audience | Primary documentation |
 |---|---|
 | Owner using the Windows menu | [Windows and HF operating guide](docs/OPERATIONS.md) |
@@ -14,7 +16,7 @@ The public repository contains code and synthetic tests, **never private manga c
 | New session / handover | [Ready-to-copy AI session prompt](docs/SESSION_HANDOVER_PROMPT.md) |
 | Integrating Reader / Retriever | [Canonical data contract](docs/DATA_CONTRACTS.md) |
 | Reviewing storage/security | [Architecture](docs/ARCHITECTURE.md), [Decisions](docs/DECISIONS.md), [Safety and recovery](docs/SAFETY_AND_RECOVERY.md) |
-| Comparing against Novel Controller | [20-option feature parity](docs/NOVEL_CONTROLLER_PARITY.md) |
+| Comparing against Novel Controller | [21-option feature parity](docs/NOVEL_CONTROLLER_PARITY.md) |
 | Current verified capabilities and history | [Project state and evidence](docs/PROJECT_STATE.md) |
 | Future priorities | [Current roadmap](docs/ROADMAP.md) |
 

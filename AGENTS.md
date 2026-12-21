@@ -54,7 +54,7 @@ Keep the catalogue publication **last** after complete validated media. Use chec
 - Keep original files and private reports under gitignored local paths. Do not commit real manga pages or real covers as tests; use synthetic images.
 - Permission to store privately is not proof of permission to redistribute. Record attribution and supplied rights evidence; do not expose unrestricted artwork URLs.
 - Do not make a private dataset public, create a new dataset as a workaround, or use an unscoped environment token.
-- Ordinary CI is synthetic and token-free. Historic protected GitHub Actions workflows may read/write private HF under explicit owner-approved gates; treat them as **special-case operations**, not a general CI exception.
+- Ordinary CI is synthetic and token-free. Protected generic ingest and recovery workflows may read/write private HF only under their current owner-approved gates; retired one-off workflows are historical, not reusable approval. Read-only health checks are separate from CI.
 
 ## Flat numbered source images
 

@@ -15,7 +15,7 @@ Install Python 3.11 or 3.12. From the Manga Controller folder run:
 
 In PowerShell, set the token for the current terminal with
 `$env:HF_TOKEN`. Do not save it in the repository, screenshots or
-GitHub workflows. The default Windows entry now shows the Novel-style 20-option
+GitHub workflows. The default Windows entry now shows the Novel-style 21-option
 private Manga Controller. Existing synthetic/offline commands remain under
 option 20 (or `py -3 -m taiyou_manga offline-menu`).
 
