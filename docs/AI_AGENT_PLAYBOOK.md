@@ -229,3 +229,7 @@ When the implementation changes, update this index, README entry points and all 
 ### Explicitly bounded December 2026 batch continuation
 
 The owner expressly authorised the five already-previewed immutable packages as a single sequence on 5 December 2026, including documented review exceptions. The dedicated `approved_bulk_continuation` workflow is a one-batch exception to repeated interactive preview approval, not a general auto-approval option. It must reproduce all five original exact fingerprints at the pinned baseline, require the separately approved first title's verified final revision as the starting head, reject any unexpected catalogue or candidate changes, and run the existing exact revision/fingerprint guarded writer sequentially for the remaining four. Keep the protected environment, explicit apply flag, append-only checks, backups and deep verification. Stop at the first failure; do not resume a partial batch or extend the scope without new exact approval. All other operations retain the ordinary per-preview approval rule. No environment reviewer requirements are changed.
+
+## Actions housekeeping
+
+Follow [Actions housekeeping](ACTIONS_HOUSEKEEPING.md) and the root standing responsibility. The December batch continuation is completed historical evidence, not an active workflow or reusable authorisation.

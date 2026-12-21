@@ -1,0 +1,34 @@
+name: Reviewed Actions housekeeping
+on:
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  reviewed-cleanup:
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      github.actor == 'AdityaSreevatsaK' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.issue.number == 46 &&
+         github.event.issue.pull_request == null &&
+         github.event.comment.user.login == 'AdityaSreevatsaK' &&
+         github.event.comment.body == '/actions-housekeeping 20261221'))
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: controller-actions-housekeeping
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Inventory and prune only reviewed resources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ github.event_name == 'issue_comment' && 'prune-reviewed' || 'inventory' }}
+        run: bash scripts/actions_housekeeping.sh

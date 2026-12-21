@@ -328,7 +328,7 @@ Normal CI at .github/workflows/ci.yml is **synthetic and offline**: Ruff format,
 
 The protected read-only private-manga-management-smoke.yml verifies a **dated** live catalogue snapshot and samples one manifest for each of five known titles. It should be updated when inventory changes and must never be used as a generic source of truth without inspecting its hardcoded assumptions.
 
-Other .github/workflows files include historical, narrowly scoped real-data operations for ReLIFE recovery/canonical migration, selected-title uploads, HF private health and the five-title metadata backfill. Some can mutate private data. **Do not rerun or generalise them automatically** merely because they exist. Review job environment, scoped secrets, permissions, exact dataset SHA, operations, stored source artefacts, expiration, and recovery preconditions.
+Completed one-off migration, source-intake and metadata workflows were retired in December 2026; their exact definitions remain in Git history and production evidence is retained. Current workflows include general owner-agent import, manual legacy recovery, private health, management smoke and synthetic CI; housekeeping has repository-scoped Actions permissions only. **Do not rerun or generalise them automatically** merely because they exist. Review job environment, scoped secrets, permissions, exact dataset SHA, operations, stored source artefacts, expiration, and recovery preconditions.
 
 Evidence hierarchy: actual live read-only revision + file/manifests verification > complete successful live upload run and post-commit audit > synthetic CI > PR merge > planned feature documentation. Distinguish each tier in status reports.
 
@@ -345,3 +345,5 @@ Evidence hierarchy: actual live read-only revision + file/manifests verification
 See [AI_AGENT_PLAYBOOK.md](AI_AGENT_PLAYBOOK.md) for the mandatory checklist whenever an AI agent continues this work.
 
 New flat-image chapter imports are covered by [Manga Library integration note](LIBRARY_FLAT_CHAPTER_IMPORT_CONTRACT.md).
+
+See [Actions housekeeping](ACTIONS_HOUSEKEEPING.md) for standing retention, zero-cost and audit rules.
